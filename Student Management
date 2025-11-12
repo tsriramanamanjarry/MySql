@@ -1,0 +1,83 @@
+-- 🎓 Student Management System Project
+
+-- Step 1: Create Database
+CREATE DATABASE student_management;
+USE student_management;
+
+-- Step 2: Create Tables
+CREATE TABLE students (
+    student_id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(50),
+    last_name VARCHAR(50),
+    email VARCHAR(100) UNIQUE,
+    phone VARCHAR(15),
+    date_of_birth DATE
+);
+
+CREATE TABLE courses (
+    course_id INT AUTO_INCREMENT PRIMARY KEY,
+    course_name VARCHAR(100),
+    instructor_name VARCHAR(100),
+    credits INT
+);
+
+CREATE TABLE enrollments (
+    enrollment_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT,
+    course_id INT,
+    enrollment_date DATE,
+    grade CHAR(2),
+    FOREIGN KEY (student_id) REFERENCES students(student_id),
+    FOREIGN KEY (course_id) REFERENCES courses(course_id)
+);
+
+-- Step 3: Insert Sample Data
+INSERT INTO students (first_name, last_name, email, phone, date_of_birth)
+VALUES 
+('Ravi', 'Kumar', 'ravi.kumar@gmail.com', '9876543210', '2002-05-14'),
+('Priya', 'Sharma', 'priya.sharma@gmail.com', '9865321470', '2001-11-20'),
+('Amit', 'Singh', 'amit.singh@gmail.com', '9998877665', '2003-03-08');
+
+INSERT INTO courses (course_name, instructor_name, credits)
+VALUES
+('Database Systems', 'Dr. Meena Rao', 4),
+('Web Development', 'Mr. Raj Patel', 3),
+('Data Structures', 'Ms. Kavya Iyer', 4);
+
+INSERT INTO enrollments (student_id, course_id, enrollment_date, grade)
+VALUES
+(1, 1, '2025-01-15', 'A'),
+(1, 2, '2025-02-10', 'B'),
+(2, 1, '2025-01-18', 'A'),
+(3, 3, '2025-02-05', 'B');
+
+-- Step 4: Example Queries
+
+-- a) View all students with their enrolled courses
+SELECT s.first_name, s.last_name, c.course_name, e.grade
+FROM students s
+JOIN enrollments e ON s.student_id = e.student_id
+JOIN courses c ON e.course_id = c.course_id;
+
+-- b) Count how many students are enrolled in each course
+SELECT c.course_name, COUNT(e.student_id) AS total_students
+FROM courses c
+LEFT JOIN enrollments e ON c.course_id = e.course_id
+GROUP BY c.course_name;
+
+-- c) Get details of a specific student by email
+SELECT * FROM students WHERE email = 'ravi.kumar@gmail.com';
+
+-- d) List students who got grade 'A'
+SELECT s.first_name, s.last_name, c.course_name
+FROM students s
+JOIN enrollments e ON s.student_id = e.student_id
+JOIN courses c ON e.course_id = c.course_id
+WHERE e.grade = 'A';
+
+-- Step 5: Update and Delete Examples
+UPDATE students 
+SET phone = '9999999999' 
+WHERE student_id = 2;
+
+DELETE FROM courses WHERE course_id = 3;
